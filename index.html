@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ Chatbot</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #eef2f6;
+      padding: 15px;
+    }
+    .chat-box {
+      width: 100%;
+      max-width: 480px;
+      height: 580px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .header {
+      background: #1f2937;
+      color: #fff;
+      padding: 13px 16px;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .clear-btn {
+      background: #374151;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .clear-btn:hover { background: #4b5563; }
+    .messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f9fafb;
+    }
+    .msg-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+    .msg-wrap.bot { align-items: flex-start; }
+    .msg-wrap.user { align-items: flex-end; }
+    .msg {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .msg.bot {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .msg.user {
+      background: #2563eb;
+      color: #fff;
+    }
+    .time {
+      font-size: 10px;
+      color: #6b7280;
+      margin-top: 3px;
+      padding: 0 2px;
+    }
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px;
+      border-top: 1px solid #e5e7eb;
+      background: #f3f4f6;
+    }
+    .chip {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      color: #1f2937;
+    }
+    .chip:hover {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+    .input-area {
+      display: flex;
+      border-top: 1px solid #d1d5db;
+      padding: 10px;
+      gap: 8px;
+      background: #fff;
+    }
+    input {
+      flex: 1;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .send-btn {
+      padding: 9px 16px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .send-btn:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="chat-box">
+    <div class="header">
+      <span>Internship FAQ Bot</span>
+      <button class="clear-btn" onclick="clearChat()">Clear</button>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="suggestions">
+      <button class="chip" onclick="quickAsk('How many tasks?')">Tasks</button>
+      <button class="chip" onclick="quickAsk('What is the duration?')">Duration</button>
+      <button class="chip" onclick="quickAsk('How to submit?')">Submission</button>
+      <button class="chip" onclick="quickAsk('GitHub repo name?')">GitHub</button>
+      <button class="chip" onclick="quickAsk('When will I get certificate?')">Certificate</button>
+      <button class="chip" onclick="quickAsk('Is there a stipend?')">Stipend</button>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Type your question..." onkeypress="if(event.key==='Enter') sendMessage()" />
+      <button class="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const faqs = [
+      {
+        q: "hi hello hey good morning good evening",
+        a: "Hi! Ask me anything about the internship tasks, duration, submission, GitHub repo, stipend, or certificate."
+      },
+      {
+        q: "thank you thanks bye okay ok",
+        a: "You're welcome! Let me know if you have any other questions."
+      },
+      {
+        q: "how many tasks do i need to complete required minimum",
+        a: "You need to complete at least 2 or 3 tasks out of the 4 given tasks to be eligible for the certificate."
+      },
+      {
+        q: "what is the duration of the internship dates start end timeline",
+        a: "The internship runs for 1 month, from 15 December 2026 to 15 January 2027."
+      },
+      {
+        q: "is the internship online or offline virtual mode",
+        a: "It is completely online (virtual)."
+      },
+      {
+        q: "how do i submit my completed tasks google form whatsapp",
+        a: "You have to submit your tasks through the Google Submission Form shared in your WhatsApp group."
+      },
+      {
+        q: "what should be the github repository name repo format upload",
+        a: "The repo name should follow the format: CodeAlpha_ProjectName."
+      },
+      {
+        q: "when will i get my certificate completion eligible",
+        a: "Once you complete at least 2 tasks and submit the form on time, you will receive your completion certificate."
+      },
+      {
+        q: "is there a stipend paid payment money",
+        a: "Yes, a performance-based stipend may be provided depending on your work and task completion."
+      },
+      {
+        q: "do i need to post on linkedin video explanation tag",
+        a: "Yes, you should share a video explanation of your project on LinkedIn along with your GitHub repo link and tag CodeAlpha."
+      }
+    ];
+
+    function cleanText(text) {
+      return text
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, "")
+        .split(/\s+/)
+        .filter(w => w.length > 1);
+    }
+
+    function getBestAnswer(userText) {
+      const userWords = cleanText(userText);
+      if (userWords.length === 0) {
+        return "Please type a valid question.";
+      }
+
+      let bestScore = 0;
+      let bestAnswer = "Sorry, I couldn't find a matching FAQ. You can click the quick buttons below or ask about tasks, duration, GitHub, stipend, or certificate.";
+
+      for (const item of faqs) {
+        const faqWords = cleanText(item.q);
+        const common = userWords.filter(w => faqWords.includes(w));
+        const score = common.length / Math.sqrt(userWords.length * faqWords.length);
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestAnswer = item.a;
+        }
+      }
+
+      return bestScore >= 0.15 ? bestAnswer : "Sorry, I couldn't find a matching FAQ. Try clicking one of the quick buttons below.";
+    }
+
+    function getTime() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addMessage(text, sender) {
+      const wrap = document.createElement("div");
+      wrap.className = "msg-wrap " + sender;
+
+      const msgDiv = document.createElement("div");
+      msgDiv.className = "msg " + sender;
+      msgDiv.textContent = text;
+
+      const timeDiv = document.createElement("div");
+      timeDiv.className = "time";
+      timeDiv.textContent = getTime();
+
+      wrap.appendChild(msgDiv);
+      wrap.appendChild(timeDiv);
+
+      const box = document.getElementById("messages");
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function quickAsk(text) {
+      document.getElementById("userInput").value = text;
+      sendMessage();
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("userInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMessage(text, "user");
+      input.value = "";
+
+      const reply = getBestAnswer(text);
+      setTimeout(() => addMessage(reply, "bot"), 250);
+    }
+
+    function clearChat() {
+      document.getElementById("messages").innerHTML = "";
+      addMessage("Hi! Ask me anything about the internship, tasks, GitHub, or certificate.", "bot");
+    }
+
+    // Welcome message on load
+    clearChat();
+  </script>
+</body>
+</html>
